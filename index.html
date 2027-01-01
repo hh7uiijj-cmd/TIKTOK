@@ -94,6 +94,10 @@ body.ov{background:transparent}html:has(body.ov){background:transparent}
 @keyframes in{from{opacity:0;transform:translateY(2vw)}}
 @media (prefers-reduced-motion:reduce){.ovc{animation:none}}
 @media (orientation:landscape){#big .no{font-size:clamp(56px,26vh,240px)}#big .bn,#big .bp{font-size:clamp(30px,10vh,76px)}#big .bg{font-size:clamp(18px,5.5vh,40px);margin-top:0}#big .bq{font-size:clamp(24px,8vh,64px);line-height:1.3;margin:8px 0 12px}#big .nx{display:flex;flex-wrap:wrap;gap:0 28px}}
+@media all{.svc{margin-top:6px}.svc b{display:inline-block;background:#fff;color:#000;border-radius:6px;padding:1px 9px;font-weight:700}#now .svc b{background:#000;color:#fff}
+#big .bp{flex-wrap:wrap}#big .bs{background:#fff;color:#000;border-radius:.25em;padding:.05em .4em;font-weight:700;font-size:.72em;line-height:1.35}
+.ovs{display:inline-block;background:#fff;color:#000;border-radius:1.2vw;padding:.3vw 2.4vw;font-weight:700;font-size:5.6vw;line-height:1.4;margin:1vw 0}}
+.mrow{border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px}.mrow label{margin:8px 0 3px;font-size:14px}.mrow label:first-child{margin-top:0}
 footer{color:var(--dim);font-size:14px;margin-top:18px;text-align:center}
 </style>
 </head>
@@ -116,8 +120,9 @@ footer{color:var(--dim);font-size:14px;margin-top:18px;text-align:center}
  <label for="ikey">คีย์ Euler Stream<small>สมัครฟรีที่ <a href="https://www.eulerstream.com" target="_blank" rel="noopener">eulerstream.com</a> แล้วคัดลอก API Key มาวาง คีย์เก็บไว้ในเครื่องนี้เท่านั้น อย่าส่งให้คนอื่น</small></label>
  <input id="ikey" type="password" autocomplete="new-password">
  <div class="row"><button type="button" class="gold grow" data-act="connect">บันทึกและเชื่อมต่อ</button><button type="button" class="line" data-act="disconnect" id="bdis">หยุดเชื่อมต่อ</button></div>
+ <div class="row"><button type="button" class="grow" data-act="menu">แก้เมนูของขวัญ</button></div>
  <label for="isort">ลำดับคิว</label>
- <select id="isort"><option value="time">ของขวัญก่อนคิวฟรี ใครส่งก่อนได้ก่อน</option><option value="coin">ของขวัญก่อนคิวฟรี มูลค่ามากได้ก่อน</option><option value="all">ตามเวลาล้วน ไม่แยกของขวัญกับฟรี</option></select>
+ <select id="isort"><option value="time">ของขวัญก่อนคิวฟรี ใครส่งก่อนได้ก่อน</option><option value="coin">ของขวัญก่อนคิวฟรี มูลค่ามากได้ก่อน</option><option value="all">ตามเวลา ไม่แยกของขวัญกับฟรี (ตัวลัดคิวยังแซง)</option></select>
  <label for="imin">ของขวัญรวมขั้นต่ำที่เข้าคิว (เหรียญ)<small>ใส่ 0 ถ้าให้ทุกชิ้นเข้าคิว ชิ้นที่ไม่ถึงยังเห็นในแท็บของขวัญ</small></label>
  <input id="imin" type="number" min="0" inputmode="numeric">
  <label for="iword">คำที่ให้เข้าคิวฟรีอัตโนมัติ<small>คั่นด้วยจุลภาค เช่น ดูดวง, ขอดู เว้นว่างไว้ถ้าอยากเลือกเองทุกคน คนที่ดูฟรีไปแล้วในรอบนี้จะไม่เข้าซ้ำ</small></label>
@@ -127,6 +132,15 @@ footer{color:var(--dim);font-size:14px;margin-top:18px;text-align:center}
  <p class="help" style="margin-top:8px">เริ่มรอบใหม่จะล้างคิว คอมเมนต์ และของขวัญ แต่ยังจำว่าใครเคยดูแล้ว</p>
  <footer>web app by Tanawat Sangnon</footer>
 </form></dialog>
+
+<dialog id="dmenu"><h2>เมนูของขวัญ</h2>
+ <p class="help" style="margin-top:6px">ระบบจับคู่จากชื่อของขวัญ ถ้าของขวัญไหนไม่ขึ้นแพ็กเกจตอนไลฟ์ ให้กด เลือกแพ็กเกจ ในแท็บของขวัญ ระบบจะจำให้</p>
+ <div id="mlist"></div>
+ <div class="row"><button class="line grow" data-act="menuadd">เพิ่มรายการ</button><button class="line" data-act="menudef">ใช้เมนูเริ่มต้น</button></div>
+ <div class="row"><button class="gold grow" data-act="menusave">บันทึกเมนู</button><button class="line" data-act="menuclose">ยกเลิก</button></div>
+</dialog>
+<dialog id="dpick"><h2 id="ptitle"></h2><p class="help">เลือกครั้งเดียว ครั้งหน้าของขวัญนี้จะเข้าแพ็กเกจเดิมเอง</p><div id="plist"></div>
+ <div class="row"><button class="line grow" data-act="pickclose">ยกเลิก</button></div></dialog>
 
 <dialog id="dedit"><h2 id="etitle"></h2>
  <div id="enamew"><label for="ename">ชื่อ</label><input id="ename" autocomplete="off"></div>
@@ -139,7 +153,7 @@ footer{color:var(--dim);font-size:14px;margin-top:18px;text-align:center}
  <div class="row"><button class="gold grow" data-act="openshow">เปิดหน้านี้ในคอม</button><button class="grow" data-act="copylink">คัดลอกลิงก์</button></div>
  <div id="qr"></div>
  <p class="help" style="text-align:center">สแกนเพื่อเปิดในเครื่องอื่น</p>
- <label>ใส่ใน TikTok LIVE Studio<small>กด Add source แล้วเลือก Link วางลิงก์แถบคิว ตั้งขนาด 1000 × 780</small></label>
+ <label>ใส่ใน TikTok LIVE Studio<small>กด Add source แล้วเลือก Link วางลิงก์แถบคิว ตั้งขนาด 1000 × 880</small></label>
  <div class="row" style="margin-top:8px"><button class="grow" data-act="copyov">คัดลอกลิงก์แถบคิว</button></div>
  <p class="help" id="scrst" role="status" style="margin-top:14px"></p>
  <div class="row"><button class="line grow" data-act="closescr">ปิด</button></div>
@@ -2464,6 +2478,16 @@ const store={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v??
 const CFG='kmd.cfg',ST='kmd.state',SEEN='kmd.seen';
 let cfg=Object.assign({user:'',key:'',sort:'time',min:0,word:''},store.get(CFG,{}));
 const fresh=()=>({round:Date.now(),n:0,entries:[],comments:[],gifts:[]});
+const MENU=[
+ {label:'🧡 ใจส้ม',svc:'เปิด 3 ใบ',lv:0,names:'Heart Me, ใจส้ม'},
+ {label:'🫰🏻 มินิฮาร์ท',svc:'Yes or No',lv:0,yn:1,names:'Finger Heart, มินิฮาร์ท'},
+ {label:'พวงมาลัย',svc:'คำถามทั่วไป',lv:0,names:'Flower Garland, พวงมาลัย'},
+ {label:'🍩 โดนัท',svc:'ลัดคิว',lv:1,names:'Doughnut, Donut, โดนัท'},
+ {label:'🤲🏻🩷 อุ้มใจ',svc:'ลัดคิว 3 คำถาม',lv:2,names:'Hand Heart, Hand Hearts, มืออุ้มหัวใจ, อุ้มใจ'},
+ {label:'🐶 คอร์กี้',svc:'ลัดคิว เหมาไลฟ์',lv:3,names:'Corgi, คอร์กี้'}];
+if(!Array.isArray(cfg.menu))cfg.menu=MENU.map(x=>({...x}));
+const norm=t=>String(t).trim().toLowerCase().replace(/\s+/g,' ');
+const pkgOf=name=>cfg.menu.find(x=>x.names.split(',').some(a=>a.trim()&&norm(a)===norm(name)));
 let st=Object.assign(fresh(),store.get(ST,{})),seen=store.get(SEEN,{}),demo=false,demoT=0,tab='queue',query='';
 const ids=new Set(st.comments.map(c=>c.id));
 
@@ -2499,7 +2523,7 @@ function onGift(g){
   if(x){if(g.count<=x.count)return;x.count=g.count}
   else{x={key,uid:g.uid,handle:g.handle,name:g.name,pic:g.pic,gift:g.gift,coin:g.coin,count:g.count,t:Date.now(),entry:null};st.gifts.push(x);
     if(st.gifts.length>600){const i=st.gifts.findIndex(y=>{const e=y.entry&&entry(y.entry);return !e||!active(e)});if(i>=0)st.gifts.splice(i,1)}}
-  if(!x.entry){const loose=st.gifts.filter(y=>y.uid===x.uid&&!y.entry);if(coins(loose)>=cfg.min)queueGifts(x,loose)}
+  if(!x.entry){const loose=st.gifts.filter(y=>y.uid===x.uid&&!y.entry);if(coins(loose)>=cfg.min||pkgOf(x.gift))queueGifts(x,loose)}
   changed();
 }
 function queueGifts(x,loose){
@@ -2517,10 +2541,16 @@ function fromComment(id,pin){
 function ordered(){
   const w=st.entries.filter(e=>e.state==='wait'),by=(a,b)=>a.t-b.t;
   const gs=e=>coins(giftsOf(e));
-  if(cfg.sort==='all')return{pin:w.filter(e=>e.pin).sort((a,b)=>a.pinT-b.pinT),all:w.filter(e=>!e.pin).sort(by),gift:[],free:[]};
-  return{all:[],pin:w.filter(e=>e.pin).sort((a,b)=>a.pinT-b.pinT),gift:w.filter(e=>!e.pin&&e.kind==='gift').sort(cfg.sort==='coin'?(a,b)=>gs(b)-gs(a)||by(a,b):by),free:w.filter(e=>!e.pin&&e.kind==='free').sort(by)};
+  const pin=w.filter(e=>e.pin).sort((a,b)=>a.pinT-b.pinT),skip=w.filter(e=>!e.pin&&level(e)>0).sort((a,b)=>level(b)-level(a)||lvTime(a)-lvTime(b)),rest=w.filter(e=>!e.pin&&!level(e));
+  if(cfg.sort==='all')return{pin,skip,all:rest.sort(by),gift:[],free:[]};
+  return{all:[],pin,skip,gift:rest.filter(e=>e.kind==='gift').sort(cfg.sort==='coin'?(a,b)=>gs(b)-gs(a)||by(a,b):by),free:rest.filter(e=>e.kind==='free').sort(by)};
 }
-const line=()=>{const o=ordered();return[...o.pin,...o.all,...o.gift,...o.free]};
+const pkgs=e=>[...new Set(giftsOf(e).map(g=>pkgOf(g.gift)).filter(Boolean))].sort((a,b)=>b.lv-a.lv);
+const level=e=>Math.max(0,...pkgs(e).map(x=>+x.lv||0));
+const lvTime=e=>{const l=level(e);return Math.min(...giftsOf(e).filter(g=>{const k=pkgOf(g.gift);return k&&+k.lv===l}).map(g=>g.t))};
+const svc=e=>pkgs(e).map(x=>x.svc).join(' + ');
+const notYes=e=>{const k=pkgs(e);return k.length===1&&k[0].yn&&e.qs.length&&!/(ไหม|มั้ย|มั๊ย|ไม๊|หรือไม่|หรือเปล่า|รึเปล่า)\s*(คะ|ค่ะ|ครับ|คับ|ค้า|ค๊า|ฮะ|จ๊ะ|จ้ะ)?[\s?.!…~ๆ]*$/.test(e.qs[e.qs.length-1])};
+const line=()=>{const o=ordered();return[...o.pin,...o.skip,...o.all,...o.gift,...o.free]};
 function call(e){if(!e)return;const n=nowEntry();if(n&&n!==e)n.state='wait';e.state='now'}
 function advance(){if(!viewing&&!nowEntry()){const e=line()[0];if(e){call(e);changed()}}}
 function finish(e,state){
@@ -2548,10 +2578,11 @@ function face(u){const ph=el('span',{class:'ph','aria-hidden':'true'},[...((u.na
 const ago=t=>{const m=Math.floor((Date.now()-t)/6e4);return m<1?'เมื่อครู่':m<60?m+' นาทีที่แล้ว':new Date(t).toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'})+' น.'};
 function repeat(uid){const s=seen[uid];return s&&s.free?el('span',{class:'warn'},`เคยดูฟรีแล้ว ${s.free} ครั้ง ล่าสุด ${new Date(s.last).toLocaleDateString('th-TH',{day:'numeric',month:'short'})}`):null}
 function who(u,t,extra){return el('div',{class:'who'},face(u),el('div',{},el('div',{class:'name'},u.name),el('div',{class:'sub'},(u.handle?'@'+u.handle+' · ':'')+ago(t)),extra))}
+const svcLine=e=>{const t=svc(e);return t?el('div',{class:'svc'},el('b',{},t),notYes(e)?el('span',{class:'warn'},' คำถามไม่ได้ลงท้ายด้วย "ไหม"'):null):null};
 const giftText=gs=>{const m=new Map();for(const g of gs)m.set(g.gift,(m.get(g.gift)||0)+g.count);const c=coins(gs);return[...m].map(([n,k])=>`${n} ×${k}`).join(', ')+(c?` (${c.toLocaleString()} เหรียญ)`:'')};
 function card(e){
   const gs=giftsOf(e);
-  return el('article',{class:'item'+(e.pin?' pin':'')},who({...e,name:`${no(e)}. ${e.name}`},e.t,repeat(e.uid)),gs.length?el('div',{class:'gift'},giftText(gs)):null,
+  return el('article',{class:'item'+(e.pin?' pin':'')},who({...e,name:`${no(e)}. ${e.name}`},e.t,repeat(e.uid)),svcLine(e),gs.length?el('div',{class:'gift'},giftText(gs)):null,
    el('div',{class:'q'+(e.qs.length?'':' none')},e.qs.length?e.qs.join(' / '):'ยังไม่ได้พิมพ์คำถาม'),
    el('div',{class:'row'},btn('ดูคนนี้ก่อน','call',e.id,'line grow'),pinBtn(e.pin,'pin',e.id),btn('แก้','edit',e.id,'line'),btn('ข้าม','skip',e.id,'line')));
 }
@@ -2559,7 +2590,7 @@ function pinBtn(on,act,id){const b=btn('',act,id,on?'':'line');b.append(PIN(),on
 function render(){
   const o=ordered(),n=nowEntry(),N=$('now'),q=line();
   N.className=n?'':'empty';
-  N.replaceChildren(...(n?[el('div',{class:'lab'},'กำลังดูคิว '+no(n)),el('div',{class:'who'},face(n),el('h2',{},n.name)),el('div',{class:'meta'},n.handle?'@'+n.handle:''),repeat(n.uid)||'',giftsOf(n).length?el('div',{class:'gift'},giftText(giftsOf(n))):'',el('div',{class:'q'},n.qs.join(' / ')||'ยังไม่ได้พิมพ์คำถาม'),
+  N.replaceChildren(...(n?[el('div',{class:'lab'},'กำลังดูคิว '+no(n)),el('div',{class:'who'},face(n),el('h2',{},n.name)),el('div',{class:'meta'},n.handle?'@'+n.handle:''),repeat(n.uid)||'',svcLine(n)||'',giftsOf(n).length?el('div',{class:'gift'},giftText(giftsOf(n))):'',el('div',{class:'q'},n.qs.join(' / ')||'ยังไม่ได้พิมพ์คำถาม'),
     el('div',{class:'row'},btn('ดูแล้ว','done',n.id,'main grow'),btn('ข้าม','skip',n.id),btn('แก้','edit',n.id),n.handle?btn('คัดลอก @ชื่อ','copyname',n.id):null)]
    :[el('span',{},q.length?`รอ ${q.length} คน`:'ยังไม่มีใครในคิว'),q.length?btn('เรียกคิวถัดไป','next','','gold'):'']));
   const main=$('main'),top=main.scrollTop;
@@ -2572,17 +2603,17 @@ function render(){
   const h0=box.offsetHeight,scrolled=top>60&&(tab==='chat'||tab==='gift');
   const kids=[];
   if(tab==='queue'){
-    for(const[k,t]of[['pin','ปักหมุดไว้'],['all','รอตามลำดับ'],['gift','คิวของขวัญ'],['free','คิวฟรี']])if(o[k].length)kids.push(el('h3',{},`${t} (${o[k].length})`),...o[k].map(card));
+    for(const[k,t]of[['pin','ปักหมุดไว้'],['skip','ลัดคิว'],['all','รอตามลำดับ'],['gift','คิวของขวัญ'],['free','คิวฟรี']])if(o[k].length)kids.push(el('h3',{},`${t} (${o[k].length})`),...o[k].map(card));
     if(!kids.length)kids.push(el('p',{class:'note'},n?'ไม่มีคิวรอแล้ว':'ของขวัญจะเข้าคิวให้เอง ส่วนคิวฟรีให้เลือกจากแท็บคอมเมนต์'));
   }else if(tab==='chat'){
     const mine=new Map();for(const g of st.gifts)mine.set(g.uid,[...(mine.get(g.uid)||[]),g]);
     const s=query.trim().toLowerCase().replace(/^@/,'');
     const l=st.comments.filter(c=>!s||(c.name+' '+c.handle+' '+c.text).toLowerCase().includes(s)).slice(-150).reverse();
-    for(const c of l){const a=activeOf(c.uid);kids.push(el('div',{class:'c'},who(c,c.t,repeat(c.uid)),el('div',{class:'ct'},c.text),mine.get(c.uid)?el('div',{class:'gift'},giftText(mine.get(c.uid))):null,el('div',{class:'row'},a&&a.pin?null:pinBtn(false,'cpin',c.id),btn(a?'เพิ่มคำถามนี้':'เข้าคิวฟรี','cqueue',c.id,'line'),a?el('span',{class:'sub',style:'align-self:center'},'อยู่ในคิวแล้ว'):null)))}
+    for(const c of l){const a=activeOf(c.uid);kids.push(el('div',{class:'c'},who(c,c.t,repeat(c.uid)),el('div',{class:'ct'},c.text),mine.get(c.uid)?el('div',{class:'gift'},giftText(mine.get(c.uid))+[...new Set(mine.get(c.uid).map(g=>(pkgOf(g.gift)||{}).svc).filter(Boolean))].map(t=>' · '+t).join('')):null,el('div',{class:'row'},a&&a.pin?null:pinBtn(false,'cpin',c.id),btn(a?'เพิ่มคำถามนี้':'เข้าคิวฟรี','cqueue',c.id,'line'),a?el('span',{class:'sub',style:'align-self:center'},'อยู่ในคิวแล้ว'):null)))}
     if(!l.length)kids.push(el('p',{class:'note'},s?'ไม่พบข้อความที่ค้นหา':'คอมเมนต์จะขึ้นที่นี่เมื่อเชื่อมต่อไลฟ์'));
   }else if(tab==='gift'){
     for(const g of st.gifts.slice(-150).reverse()){const e=g.entry&&entry(g.entry),w=e&&e.state==='wait';
-      kids.push(el('div',{class:'c'},who(g,g.t),el('div',{class:'gift'},giftText([g])),el('div',{class:'row'},!e||w?pinBtn(!!(e&&e.pin),'gpin',g.key):null,el('span',{class:'sub',style:'align-self:center'},!e?'ยังไม่ถึงขั้นต่ำเข้าคิว':{wait:'อยู่ในคิว',now:'กำลังดู',done:'ดูแล้ว',skip:'ข้ามไป'}[e.state]))))}
+      kids.push(el('div',{class:'c'},who(g,g.t),el('div',{class:'gift'},giftText([g])),pkgOf(g.gift)?el('div',{class:'svc'},el('b',{},pkgOf(g.gift).svc)):null,el('div',{class:'row'},pkgOf(g.gift)?null:btn('เลือกแพ็กเกจ','pick',g.gift,'line'),!e||w?pinBtn(!!(e&&e.pin),'gpin',g.key):null,el('span',{class:'sub',style:'align-self:center'},!e?'ยังไม่ถึงขั้นต่ำเข้าคิว':{wait:'อยู่ในคิว',now:'กำลังดู',done:'ดูแล้ว',skip:'ข้ามไป'}[e.state]))))}
     if(!kids.length)kids.push(el('p',{class:'note'},'ของขวัญจะขึ้นที่นี่เมื่อเชื่อมต่อไลฟ์'));
   }else{
     for(const e of st.entries.filter(e=>!active(e)).sort((a,b)=>b.end-a.end).slice(0,150))kids.push(el('div',{class:'c'},who(e,e.end),giftsOf(e).length?el('div',{class:'gift'},giftText(giftsOf(e))):null,el('div',{class:'q'},e.qs.join(' / ')),el('div',{class:'row'},el('span',{class:'sub',style:'align-self:center'},e.state==='done'?'ดูแล้ว':'ข้ามไป'),btn('เอากลับเข้าคิว','back',e.id,'line'))));
@@ -2597,7 +2628,11 @@ function status(c,t){$('dot').className=c;$('stext').textContent=t}
 async function copy(t,msg){try{await navigator.clipboard.writeText(t);toast(msg)}catch{prompt('คัดลอกข้อความนี้',t)}}
 
 /* ---------- ปุ่ม ---------- */
-let editing=null,resetArm=0;
+let editing=null,resetArm=0,picking='';
+function drawMenu(m){$('mlist').replaceChildren(...m.map((x,i)=>{const f=(k,t,v)=>[el('label',{for:`m${k}${i}`},t),Object.assign(el('input',{id:`m${k}${i}`,autocomplete:'off'}),{value:v||''})];
+  const sel=el('select',{id:'mlv'+i},...[['0','ตามคิวปกติ'],['1','ลัดคิว'],['2','ลัดก่อนระดับ 1'],['3','ลัดก่อนทุกคน']].map(([v,t])=>el('option',{value:v},t)));sel.value=String(x.lv||0);
+  return el('div',{class:'mrow','data-yn':x.yn?1:0},...f('la','ของขวัญ',x.label),...f('sv','สิ่งที่ได้ (ขึ้นบนจอ)',x.svc),el('label',{for:'mlv'+i},'ลำดับ'),sel,...f('na','ชื่อของขวัญใน TikTok คั่นด้วยจุลภาค',x.names),el('div',{class:'row',style:'margin-top:10px'},btn('ลบรายการนี้','menudel',i,'line')))}))}
+const readMenu=()=>[...$('mlist').children].map((n,i)=>({label:$('mla'+i).value.trim(),svc:$('msv'+i).value.trim(),lv:+$('mlv'+i).value,names:$('mna'+i).value.trim(),...(n.dataset.yn==='1'?{yn:1}:{})}));
 const act={
   tab(id){tab=id},next(){call(line()[0])},call(id){call(entry(id));$('main').scrollTop=0},
   done(id){finish(entry(id),'done')},skip(id){finish(entry(id),'skip');toast('ข้ามแล้ว เอากลับได้ในแท็บผ่านไปแล้ว')},back(id){unfinish(entry(id))},
@@ -2612,6 +2647,12 @@ const act={
       const h=name.replace(/^@/,'').toLowerCase(),k=st.comments.findLast?.(c=>c.handle.toLowerCase()===h||c.name===name);
       const u=k||{uid:'x:'+h,handle:'',name,pic:''},a=activeOf(u.uid);if(a){qs.forEach(q=>addQ(a,q));toast(name+' อยู่ในคิวแล้ว เพิ่มคำถามให้')}else newEntry(u,'free',qs);tab='queue'}
     $('dedit').close()},
+  menu(){$('dset').close();drawMenu(cfg.menu);$('dmenu').showModal()},
+  menuadd(){drawMenu([...readMenu(),{label:'',svc:'',lv:0,names:''}])},menudef(){drawMenu(MENU)},menuclose(){$('dmenu').close()},
+  menusave(){cfg.menu=readMenu().filter(x=>x.svc&&x.names);store.set(CFG,cfg);$('dmenu').close();toast('บันทึกเมนูแล้ว')},
+  menudel(i){const m=readMenu();m.splice(+i,1);drawMenu(m)},
+  pick(name){picking=name;$('ptitle').textContent='แพ็กเกจของ '+name;$('plist').replaceChildren(...cfg.menu.map((x,i)=>el('div',{class:'row',style:'margin-top:8px'},btn(`${x.label||x.names.split(',')[0]} : ${x.svc}`,'picked',i,'grow'))));$('dpick').showModal()},
+  picked(i){const x=cfg.menu[+i];x.names+=', '+picking.replace(/,/g,' ');store.set(CFG,cfg);$('dpick').close();toast(picking+' เข้าแพ็กเกจ '+x.svc+' แล้ว')},pickclose(){$('dpick').close()},
   closeedit(){$('dedit').close()},
   settings(){$('iuser').value=cfg.user;$('ikey').value=cfg.key;$('isort').value=cfg.sort;$('imin').value=cfg.min;$('iword').value=cfg.word;$('bdis').hidden=!want;$('bdemo').textContent=demo?'ออกจากข้อมูลจำลอง':'ลองด้วยข้อมูลจำลอง';$('breset').textContent='เริ่มรอบไลฟ์ใหม่';resetArm=0;$('dset').showModal()},
   closeset(){$('dset').close()},
@@ -2626,7 +2667,7 @@ const act={
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');if(!b)return;const f=act[b.dataset.act];if(f){f(b.dataset.id);hold=0;changed()}});
 $('fset').addEventListener('submit',e=>e.preventDefault());
 $('fset').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT')e.preventDefault()});
-function readCfg(){cfg={user:$('iuser').value.trim().replace(/^https?:\/\/(www\.)?tiktok\.com\//,'').replace(/^@/,'').split(/[/?]/)[0],key:$('ikey').value.trim(),sort:$('isort').value,min:Math.max(0,+$('imin').value||0),word:$('iword').value.trim()};store.set(CFG,cfg)}
+function readCfg(){cfg={...cfg,user:$('iuser').value.trim().replace(/^https?:\/\/(www\.)?tiktok\.com\//,'').replace(/^@/,'').split(/[/?]/)[0],key:$('ikey').value.trim(),sort:$('isort').value,min:Math.max(0,+$('imin').value||0),word:$('iword').value.trim()};store.set(CFG,cfg)}
 
 /* ---------- ต่อไลฟ์ผ่าน Euler Stream ---------- */
 let ws=null,want=false,retry=0,reT=0,lock=null;
@@ -2660,11 +2701,11 @@ function take({type,data:d}){
 /* ---------- ข้อมูลจำลอง ---------- */
 function startDemo(){
   save();if(want)act.disconnect();demo=true;st=fresh();ids.clear();seen={};status('wait','โหมดจำลอง ข้อมูลไม่ใช่ของจริง');tab='queue';
-  const P=[['นุ่น ปากน้ำ','noon.pn'],['พี่เอก','ake_77'],['มายด์','mindmy'],['ป้าสมศรี','somsri.k'],['เจเจ','jj.real'],['แพรวา','praew_wa'],['ต้นกล้า','tonkla9']],Q=['ขอดูเรื่องงานค่ะ เกิดวันพุธ','ปีนี้จะได้ย้ายที่ทำงานไหมครับ','ความรักเป็นยังไงบ้างคะ','สวัสดีค่ะ','เขายังคิดถึงเราอยู่ไหม','ดูเรื่องเงินให้หน่อยค่ะ','เกิด 12 มีนา ขอดูเรื่องเรียนค่ะ'],G=[['Rose',1,1],['Finger Heart',5,1],['Doughnut',30,0],['Perfume',20,1]];
+  const P=[['นุ่น ปากน้ำ','noon.pn'],['พี่เอก','ake_77'],['มายด์','mindmy'],['ป้าสมศรี','somsri.k'],['เจเจ','jj.real'],['แพรวา','praew_wa'],['ต้นกล้า','tonkla9']],Q=['ขอดูเรื่องงานค่ะ เกิดวันพุธ','ปีนี้จะได้ย้ายที่ทำงานไหมครับ','ความรักเป็นยังไงบ้างคะ','สวัสดีค่ะ','เขายังคิดถึงเราอยู่ไหม','ดูเรื่องเงินให้หน่อยค่ะ','เกิด 12 มีนา ขอดูเรื่องเรียนค่ะ'],G=[['Heart Me',1,1],['Finger Heart',5,1],['Doughnut',30,1],['Flower Garland',15,1],['Hand Heart',100,1],['Corgi',299,0]];
   const pu=i=>({userId:'d'+i,nickname:P[i][0],uniqueId:P[i][1]}),r=n=>Math.floor(Math.random()*n);let k=0;
   const c=(i,t)=>take({type:'WebcastChatMessage',data:{common:{msgId:'dc'+(++k)},user:pu(i),comment:t}}),g=(i,j,n)=>take({type:'WebcastGiftMessage',data:{common:{msgId:'dg'+(++k)},user:pu(i),giftId:j+1,groupId:'g'+k,repeatCount:n,repeatEnd:1,giftDetails:{giftName:G[j][0],diamondCount:G[j][1],giftType:G[j][2]}}});
-  c(0,Q[0]);g(0,0,5);c(1,Q[1]);c(2,Q[2]);g(3,2,1);c(3,Q[5]);c(4,Q[3]);
-  demoT=setInterval(()=>Math.random()<.75?c(r(7),Q[r(7)]):g(r(7),r(4),1+r(5)),2600);changed();
+  c(0,Q[0]);g(0,0,1);c(1,Q[1]);c(2,Q[2]);g(3,2,1);c(3,Q[5]);c(4,Q[3]);
+  demoT=setInterval(()=>Math.random()<.75?c(r(7),Q[r(7)]):g(r(7),r(6),1),2600);changed();
 }
 function stopDemo(){clearInterval(demoT);demo=false;st=Object.assign(fresh(),store.get(ST,{}));seen=store.get(SEEN,{});ids.clear();st.comments.forEach(c=>ids.add(c.id));status('','ยังไม่ได้เชื่อมต่อ');changed()}
 
@@ -2673,7 +2714,7 @@ let peer=null,conns=[],bigLocal=false;
 const popt=store.get('kmd.peer',undefined);
 function roomId(){let r=store.get('kmd.room','');if(!r){r='kmd-'+[...crypto.getRandomValues(new Uint8Array(12))].map(b=>b.toString(16).padStart(2,'0')).join('');store.set('kmd.room',r)}return r}
 const screenLink=()=>location.href.split('#')[0]+'#show='+roomId();
-function screenData(){const n=nowEntry();return{now:n?{no:no(n),name:n.name,pic:n.pic,q:n.qs.join(' / '),gift:giftsOf(n).length?giftText(giftsOf(n)):''}:null,next:line().slice(0,3).map(e=>({n:no(e)+'. '+e.name,name:e.name,pic:e.pic})),left:line().length}}
+function screenData(){const n=nowEntry();return{now:n?{no:no(n),name:n.name,pic:n.pic,q:n.qs.join(' / '),svc:svc(n),gift:giftsOf(n).length?giftText(giftsOf(n)):''}:null,next:line().slice(0,3).map(e=>({n:no(e)+'. '+e.name,name:e.name,pic:e.pic})),left:line().length}}
 const bc='BroadcastChannel'in window?new BroadcastChannel('kmd'):null;
 if(bc)bc.onmessage=e=>{if(e.data==='hi'&&!viewing)bc.postMessage(screenData())};
 function sendScreen(){if(viewing)return;const d=screenData();bc&&bc.postMessage(d);if(bigLocal)drawBig(d);for(const c of conns)if(c.open)c.send(d)}
@@ -2695,7 +2736,7 @@ function openScreen(){
 let shownNo='';
 function drawBig(d,msg){
   $('big').replaceChildren(el('div',{class:'top'},el('span',{},msg||(d&&d.now?'กำลังดู':'')),el('span',{class:'row'},btn('กลับด้านภาพ','flip','','line'),bigLocal?btn('ปิดจอใหญ่','closebig','','line'):null)),
-   ...(d&&d.now?[el('div',{class:'no'+(d.now.no!==shownNo?' rise':'')},'คิว '+d.now.no),el('div',{class:'bp'},face(d.now),el('div',{class:'bn'},d.now.name)),d.now.gift?el('div',{class:'bg'},'ของขวัญ '+d.now.gift):'',el('div',{class:'bq'},d.now.q||'ยังไม่ได้พิมพ์คำถาม')]:[el('div',{class:'bq'},'ยังไม่มีคิว')]),
+   ...(d&&d.now?[el('div',{class:'no'+(d.now.no!==shownNo?' rise':'')},'คิว '+d.now.no),el('div',{class:'bp'},face(d.now),el('div',{class:'bn'},d.now.name),d.now.svc?el('div',{class:'bs'},d.now.svc):null),d.now.gift?el('div',{class:'bg'},'ของขวัญ '+d.now.gift):'',el('div',{class:'bq'},d.now.q||'ยังไม่ได้พิมพ์คำถาม')]:[el('div',{class:'bq'},'ยังไม่มีคิว')]),
    el('div',{class:'nx'},...(d&&d.next.length?[el('div',{},'คิวถัดไป'),...d.next.map(x=>el('div',{class:'nr'},face(x),x.n)),d.left>d.next.length?el('div',{},`และอีก ${d.left-d.next.length} คน`):'']:['ยังไม่มีคิวถัดไป'])));
   shownNo=d&&d.now?d.now.no:'';
 }
@@ -2704,7 +2745,7 @@ function drawOv(d){
   const k=JSON.stringify(d);if(k===ovKey)return;const was=ovKey&&JSON.parse(ovKey);ovKey=k;
   const next=d.next.length?'ถัดไป '+d.next.slice(0,2).map(x=>x.n).join(', ')+(d.left>2?` และอีก ${d.left-2} คน`:''):'';
   if(!d.now&&!next){$('big').replaceChildren();return}
-  const c=el('div',{class:'ovc'},el('div',{class:'ovh'},d.now?'กำลังดูคิว '+d.now.no:'รอเรียกคิว'),d.now?el('div',{class:'ovb'},el('div',{class:'ovp'},face(d.now),el('div',{class:'ovn'},d.now.name)),d.now.gift?el('div',{class:'ovg'},'ของขวัญ '+d.now.gift):null,d.now.q?el('div',{class:'ovq'},d.now.q):null):null,next?el('div',{class:'ovx'},next):null);
+  const c=el('div',{class:'ovc'},el('div',{class:'ovh'},d.now?'กำลังดูคิว '+d.now.no:'รอเรียกคิว'),d.now?el('div',{class:'ovb'},el('div',{class:'ovp'},face(d.now),el('div',{class:'ovn'},d.now.name)),d.now.svc?el('div',{class:'ovs'},d.now.svc):null,d.now.gift?el('div',{class:'ovg'},'ของขวัญ '+d.now.gift):null,d.now.q?el('div',{class:'ovq'},d.now.q):null):null,next?el('div',{class:'ovx'},next):null);
   if(was&&(was.now&&was.now.no)===(d.now&&d.now.no))c.style.animation='none';
   $('big').replaceChildren(c);
 }
