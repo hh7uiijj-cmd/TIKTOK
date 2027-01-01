@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
-<meta name="theme-color" content="#14211d">
+<meta name="theme-color" content="#000000">
 <title>คิวหมอดู</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#14211d;--card:#1e2f29;--line:#345047;--text:#f3f1e7;--dim:#a9bbb2;--gold:#f5b93a;--ink:#231a04;--rose:#ff9c8a;--btn:#2b4239}
+:root{color-scheme:dark;--bg:#000;--card:#141414;--line:#444;--text:#fff;--dim:#b0b0b0;--gold:#fff;--ink:#000;--rose:#fff;--btn:#2b2b2b}
 *{box-sizing:border-box;margin:0}
 [hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%}
@@ -24,14 +24,15 @@ svg{width:20px;height:20px;fill:currentColor;vertical-align:-4px}
 #app{height:100%;display:flex;flex-direction:column;max-width:720px;margin:auto}
 header{display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top)) 12px 8px}
 #status{flex:1;white-space:normal;min-width:0;text-align:left;background:none;padding:4px;font-weight:500;line-height:1.3;display:flex;gap:10px;align-items:center}
-#dot{width:11px;height:11px;border-radius:50%;background:#7d8c85;flex:none}
-#dot.on{background:#62d58f}#dot.wait{background:var(--gold)}#dot.err{background:#ff6d5a}
+#dot{width:11px;height:11px;border-radius:50%;background:#666;flex:none}
+#dot.on{background:#fff}#dot.wait,#dot.err{background:none;border:2px solid #fff}#dot.err{border-radius:0}
 #now{margin:0 12px 10px;border-radius:14px;background:var(--gold);color:var(--ink);padding:12px 14px;flex:none;max-height:46dvh;overflow:auto}
 #now .lab{font-size:14px;font-weight:600}
+#now .ph{background:#0000001a}
 #now h2{font-size:23px;line-height:1.3}
 #now .q{font-size:19px;font-weight:500;line-height:1.45;margin:6px 0 10px}
-#now .meta{color:#5a430a;font-size:15px}
-#now:not(.empty) button{background:#231a0420;color:var(--ink)}#now:not(.empty) button.main{background:var(--ink);color:#fff}
+#now .meta{color:#444;font-size:15px}
+#now:not(.empty) button{background:#0000001a;color:var(--ink)}#now:not(.empty) button.main{background:var(--ink);color:#fff}
 #now.empty{background:var(--card);color:var(--dim);display:flex;align-items:center;justify-content:space-between;gap:10px}
 .row{display:flex;gap:8px;flex-wrap:wrap}.row .grow{flex:1 0 auto}
 main{flex:1;overflow:auto;padding:0 12px 16px;overscroll-behavior:contain}
@@ -43,10 +44,11 @@ h3{font-size:15px;font-weight:600;color:var(--dim);margin:12px 0 6px}
 .who img,.ph{width:38px;height:38px;border-radius:50%;flex:none;object-fit:cover;background:var(--btn);display:grid;place-items:center;font-weight:600}
 .name{font-weight:600;line-height:1.3}.sub{color:var(--dim);font-size:14px;line-height:1.35}
 .gift{color:var(--rose);font-weight:500;margin-top:5px}
-#now .gift{color:#7a1f10;font-weight:600}
+.gift::before{content:'ของขวัญ ';font-weight:400;opacity:.75}
+#now .gift{color:#000;font-weight:600}
 .q{margin:5px 0 9px}.q.none{color:var(--dim)}
 .warn{display:inline-block;font-size:14px;color:var(--gold);font-weight:500}
-#now .warn{color:#7a1f10}
+#now .warn{color:#000}
 .c{border-bottom:1px solid var(--line);padding:9px 0}
 .c .row{margin-top:6px}
 .c button,.item button{font-size:15px;padding:6px 10px}.ct{margin:5px 0}
@@ -56,14 +58,14 @@ nav button[aria-selected=true]{background:var(--btn);color:var(--text)}
 nav b{color:var(--gold);font-weight:700}
 .note{color:var(--dim);padding:18px 4px;text-align:center}
 #search{width:100%;margin-bottom:4px}
-input,select,textarea{width:100%;min-height:46px;background:#0f1a17;border:1px solid var(--line);border-radius:10px;padding:9px 12px}
+input,select,textarea{width:100%;min-height:46px;background:#000;border:1px solid var(--line);border-radius:10px;padding:9px 12px}
 textarea{min-height:110px;resize:vertical}
 label{display:block;font-weight:600;margin:14px 0 5px}label small,.help{display:block;font-weight:400;color:var(--dim);font-size:14px;line-height:1.45}
 dialog{margin:auto;width:min(94vw,520px);max-height:90dvh;overflow:auto;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--text);padding:18px}
-dialog::backdrop{background:#000a}
+dialog::backdrop{background:#000c}
 dialog h2{font-size:20px}dialog>.row,form>.row{margin-top:16px}
 a{color:var(--gold)}
-#toast{position:fixed;left:12px;right:12px;bottom:84px;max-width:480px;margin:auto;background:var(--text);color:#14211d;border-radius:10px;padding:11px 14px;font-weight:500;z-index:9;pointer-events:none}
+#toast{position:fixed;left:12px;right:12px;bottom:84px;max-width:480px;margin:auto;background:var(--text);color:#000;border-radius:10px;padding:11px 14px;font-weight:500;z-index:9;pointer-events:none}
 #qr{background:#fff;padding:10px;border-radius:10px;width:200px;margin:14px auto}#qr svg{width:100%;height:auto;display:block}
 #big{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;padding:calc(20px + env(safe-area-inset-top)) 22px calc(16px + env(safe-area-inset-bottom));z-index:5;overflow:auto}
 #big .no{font-size:clamp(64px,min(19vw,30vh),240px);font-weight:700;line-height:1.15;color:var(--gold)}
@@ -72,12 +74,18 @@ a{color:var(--gold)}
 #big .bg{font-size:clamp(20px,5vw,40px);color:var(--rose);font-weight:600;margin-top:8px}
 #big .bq{font-size:clamp(28px,7.5vw,64px);line-height:1.4;font-weight:500;margin:18px 0}
 #big .nx{margin-top:auto;color:var(--dim);font-size:clamp(17px,4vw,26px);border-top:1px solid var(--line);padding-top:12px}
+#big .bp,.ovp{display:flex;align-items:center;gap:.5em}
+#big .bp{font-size:clamp(30px,8vw,76px)}#big .bp>div,.ovp>div{min-width:0}
+#big .bp img,#big .bp .ph{width:1.5em;height:1.5em;border-radius:50%;object-fit:cover;flex:none}
+#big .nr{display:flex;align-items:center;gap:.4em}#big .nr img,#big .nr .ph{width:1.4em;height:1.4em;border-radius:50%;object-fit:cover;flex:none;font-size:1em}
+.ovp{font-size:8.5vw}.ovp img,.ovp .ph{width:1.4em;height:1.4em;border-radius:50%;object-fit:cover;flex:none}
+.ovg{font-size:5vw;font-weight:600;line-height:1.4}
 #big .nr{color:var(--text);font-weight:500}
 #big .rise{animation:in .4s ease-out}
 #big .top{display:flex;justify-content:space-between;align-items:center;color:var(--dim);margin-bottom:12px;gap:8px}
 body.ov{background:transparent}html:has(body.ov){background:transparent}
 .ov #big{position:static;background:none;padding:2vw;display:block;overflow:hidden}
-.ovc{background:#14211df2;border-radius:3vw;overflow:hidden;animation:in .35s ease-out}
+.ovc{border:.4vw solid #fff;background:#000000eb;border-radius:3vw;overflow:hidden;animation:in .35s ease-out}
 .ovh{background:var(--gold);color:var(--ink);font-weight:700;font-size:5vw;line-height:1.3;padding:1.6vw 4vw}
 .ovb{padding:2.5vw 4vw 3vw}
 .ovn{font-size:8.5vw;font-weight:700;line-height:1.3;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
@@ -85,7 +93,7 @@ body.ov{background:transparent}html:has(body.ov){background:transparent}
 .ovx{font-size:4.5vw;line-height:1.4;color:var(--dim);border-top:.3vw solid var(--line);padding:1.8vw 4vw}
 @keyframes in{from{opacity:0;transform:translateY(2vw)}}
 @media (prefers-reduced-motion:reduce){.ovc{animation:none}}
-@media (orientation:landscape){#big .no{font-size:clamp(56px,26vh,240px)}#big .bn{font-size:clamp(30px,10vh,76px)}#big .bg{font-size:clamp(18px,5.5vh,40px);margin-top:0}#big .bq{font-size:clamp(24px,8vh,64px);line-height:1.3;margin:8px 0 12px}#big .nx{display:flex;flex-wrap:wrap;gap:0 28px}}
+@media (orientation:landscape){#big .no{font-size:clamp(56px,26vh,240px)}#big .bn,#big .bp{font-size:clamp(30px,10vh,76px)}#big .bg{font-size:clamp(18px,5.5vh,40px);margin-top:0}#big .bq{font-size:clamp(24px,8vh,64px);line-height:1.3;margin:8px 0 12px}#big .nx{display:flex;flex-wrap:wrap;gap:0 28px}}
 footer{color:var(--dim);font-size:14px;margin-top:18px;text-align:center}
 </style>
 </head>
@@ -106,7 +114,7 @@ footer{color:var(--dim);font-size:14px;margin-top:18px;text-align:center}
  <label for="iuser">ชื่อช่อง TikTok<small>ใช้ชื่อหลัง @ ไม่ใช่ชื่อที่แสดง และต้องกดไลฟ์ก่อนจึงจะต่อได้</small></label>
  <input id="iuser" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="@ชื่อช่อง">
  <label for="ikey">คีย์ Euler Stream<small>สมัครฟรีที่ <a href="https://www.eulerstream.com" target="_blank" rel="noopener">eulerstream.com</a> แล้วคัดลอก API Key มาวาง คีย์เก็บไว้ในเครื่องนี้เท่านั้น อย่าส่งให้คนอื่น</small></label>
- <input id="ikey" type="password" autocomplete="off">
+ <input id="ikey" type="password" autocomplete="new-password">
  <div class="row"><button type="button" class="gold grow" data-act="connect">บันทึกและเชื่อมต่อ</button><button type="button" class="line" data-act="disconnect" id="bdis">หยุดเชื่อมต่อ</button></div>
  <label for="isort">ลำดับคิว</label>
  <select id="isort"><option value="time">ของขวัญก่อนคิวฟรี ใครส่งก่อนได้ก่อน</option><option value="coin">ของขวัญก่อนคิวฟรี มูลค่ามากได้ก่อน</option><option value="all">ตามเวลาล้วน ไม่แยกของขวัญกับฟรี</option></select>
@@ -131,7 +139,7 @@ footer{color:var(--dim);font-size:14px;margin-top:18px;text-align:center}
  <div class="row"><button class="gold grow" data-act="openshow">เปิดหน้านี้ในคอม</button><button class="grow" data-act="copylink">คัดลอกลิงก์</button></div>
  <div id="qr"></div>
  <p class="help" style="text-align:center">สแกนเพื่อเปิดในเครื่องอื่น</p>
- <label>ใส่ใน TikTok LIVE Studio<small>กด Add source แล้วเลือก Link วางลิงก์แถบคิว ตั้งขนาด 1000 × 700</small></label>
+ <label>ใส่ใน TikTok LIVE Studio<small>กด Add source แล้วเลือก Link วางลิงก์แถบคิว ตั้งขนาด 1000 × 780</small></label>
  <div class="row" style="margin-top:8px"><button class="grow" data-act="copyov">คัดลอกลิงก์แถบคิว</button></div>
  <p class="help" id="scrst" role="status" style="margin-top:14px"></p>
  <div class="row"><button class="line grow" data-act="closescr">ปิด</button></div>
@@ -2551,7 +2559,7 @@ function pinBtn(on,act,id){const b=btn('',act,id,on?'':'line');b.append(PIN(),on
 function render(){
   const o=ordered(),n=nowEntry(),N=$('now'),q=line();
   N.className=n?'':'empty';
-  N.replaceChildren(...(n?[el('div',{class:'lab'},'กำลังดูคิว '+no(n)),el('h2',{},n.name),el('div',{class:'meta'},n.handle?'@'+n.handle:''),repeat(n.uid)||'',giftsOf(n).length?el('div',{class:'gift'},giftText(giftsOf(n))):'',el('div',{class:'q'},n.qs.join(' / ')||'ยังไม่ได้พิมพ์คำถาม'),
+  N.replaceChildren(...(n?[el('div',{class:'lab'},'กำลังดูคิว '+no(n)),el('div',{class:'who'},face(n),el('h2',{},n.name)),el('div',{class:'meta'},n.handle?'@'+n.handle:''),repeat(n.uid)||'',giftsOf(n).length?el('div',{class:'gift'},giftText(giftsOf(n))):'',el('div',{class:'q'},n.qs.join(' / ')||'ยังไม่ได้พิมพ์คำถาม'),
     el('div',{class:'row'},btn('ดูแล้ว','done',n.id,'main grow'),btn('ข้าม','skip',n.id),btn('แก้','edit',n.id),n.handle?btn('คัดลอก @ชื่อ','copyname',n.id):null)]
    :[el('span',{},q.length?`รอ ${q.length} คน`:'ยังไม่มีใครในคิว'),q.length?btn('เรียกคิวถัดไป','next','','gold'):'']));
   const main=$('main'),top=main.scrollTop;
@@ -2567,9 +2575,10 @@ function render(){
     for(const[k,t]of[['pin','ปักหมุดไว้'],['all','รอตามลำดับ'],['gift','คิวของขวัญ'],['free','คิวฟรี']])if(o[k].length)kids.push(el('h3',{},`${t} (${o[k].length})`),...o[k].map(card));
     if(!kids.length)kids.push(el('p',{class:'note'},n?'ไม่มีคิวรอแล้ว':'ของขวัญจะเข้าคิวให้เอง ส่วนคิวฟรีให้เลือกจากแท็บคอมเมนต์'));
   }else if(tab==='chat'){
+    const mine=new Map();for(const g of st.gifts)mine.set(g.uid,[...(mine.get(g.uid)||[]),g]);
     const s=query.trim().toLowerCase().replace(/^@/,'');
     const l=st.comments.filter(c=>!s||(c.name+' '+c.handle+' '+c.text).toLowerCase().includes(s)).slice(-150).reverse();
-    for(const c of l){const a=activeOf(c.uid);kids.push(el('div',{class:'c'},who(c,c.t,repeat(c.uid)),el('div',{class:'ct'},c.text),el('div',{class:'row'},a&&a.pin?null:pinBtn(false,'cpin',c.id),btn(a?'เพิ่มคำถามนี้':'เข้าคิวฟรี','cqueue',c.id,'line'),a?el('span',{class:'sub',style:'align-self:center'},'อยู่ในคิวแล้ว'):null)))}
+    for(const c of l){const a=activeOf(c.uid);kids.push(el('div',{class:'c'},who(c,c.t,repeat(c.uid)),el('div',{class:'ct'},c.text),mine.get(c.uid)?el('div',{class:'gift'},giftText(mine.get(c.uid))):null,el('div',{class:'row'},a&&a.pin?null:pinBtn(false,'cpin',c.id),btn(a?'เพิ่มคำถามนี้':'เข้าคิวฟรี','cqueue',c.id,'line'),a?el('span',{class:'sub',style:'align-self:center'},'อยู่ในคิวแล้ว'):null)))}
     if(!l.length)kids.push(el('p',{class:'note'},s?'ไม่พบข้อความที่ค้นหา':'คอมเมนต์จะขึ้นที่นี่เมื่อเชื่อมต่อไลฟ์'));
   }else if(tab==='gift'){
     for(const g of st.gifts.slice(-150).reverse()){const e=g.entry&&entry(g.entry),w=e&&e.state==='wait';
@@ -2664,7 +2673,7 @@ let peer=null,conns=[],bigLocal=false;
 const popt=store.get('kmd.peer',undefined);
 function roomId(){let r=store.get('kmd.room','');if(!r){r='kmd-'+[...crypto.getRandomValues(new Uint8Array(12))].map(b=>b.toString(16).padStart(2,'0')).join('');store.set('kmd.room',r)}return r}
 const screenLink=()=>location.href.split('#')[0]+'#show='+roomId();
-function screenData(){const n=nowEntry();return{now:n?{no:no(n),name:n.name,q:n.qs.join(' / '),gift:giftsOf(n).length?giftText(giftsOf(n)):''}:null,next:line().slice(0,3).map(e=>no(e)+'. '+e.name),left:line().length}}
+function screenData(){const n=nowEntry();return{now:n?{no:no(n),name:n.name,pic:n.pic,q:n.qs.join(' / '),gift:giftsOf(n).length?giftText(giftsOf(n)):''}:null,next:line().slice(0,3).map(e=>({n:no(e)+'. '+e.name,name:e.name,pic:e.pic})),left:line().length}}
 const bc='BroadcastChannel'in window?new BroadcastChannel('kmd'):null;
 if(bc)bc.onmessage=e=>{if(e.data==='hi'&&!viewing)bc.postMessage(screenData())};
 function sendScreen(){if(viewing)return;const d=screenData();bc&&bc.postMessage(d);if(bigLocal)drawBig(d);for(const c of conns)if(c.open)c.send(d)}
@@ -2686,16 +2695,16 @@ function openScreen(){
 let shownNo='';
 function drawBig(d,msg){
   $('big').replaceChildren(el('div',{class:'top'},el('span',{},msg||(d&&d.now?'กำลังดู':'')),el('span',{class:'row'},btn('กลับด้านภาพ','flip','','line'),bigLocal?btn('ปิดจอใหญ่','closebig','','line'):null)),
-   ...(d&&d.now?[el('div',{class:'no'+(d.now.no!==shownNo?' rise':'')},'คิว '+d.now.no),el('div',{class:'bn'},d.now.name),d.now.gift?el('div',{class:'bg'},d.now.gift):'',el('div',{class:'bq'},d.now.q||'ยังไม่ได้พิมพ์คำถาม')]:[el('div',{class:'bq'},'ยังไม่มีคิว')]),
-   el('div',{class:'nx'},...(d&&d.next.length?[el('div',{},'คิวถัดไป'),...d.next.map(x=>el('div',{class:'nr'},x)),d.left>d.next.length?el('div',{},`และอีก ${d.left-d.next.length} คน`):'']:['ยังไม่มีคิวถัดไป'])));
+   ...(d&&d.now?[el('div',{class:'no'+(d.now.no!==shownNo?' rise':'')},'คิว '+d.now.no),el('div',{class:'bp'},face(d.now),el('div',{class:'bn'},d.now.name)),d.now.gift?el('div',{class:'bg'},'ของขวัญ '+d.now.gift):'',el('div',{class:'bq'},d.now.q||'ยังไม่ได้พิมพ์คำถาม')]:[el('div',{class:'bq'},'ยังไม่มีคิว')]),
+   el('div',{class:'nx'},...(d&&d.next.length?[el('div',{},'คิวถัดไป'),...d.next.map(x=>el('div',{class:'nr'},face(x),x.n)),d.left>d.next.length?el('div',{},`และอีก ${d.left-d.next.length} คน`):'']:['ยังไม่มีคิวถัดไป'])));
   shownNo=d&&d.now?d.now.no:'';
 }
 let ovKey='';
 function drawOv(d){
   const k=JSON.stringify(d);if(k===ovKey)return;const was=ovKey&&JSON.parse(ovKey);ovKey=k;
-  const next=d.next.length?'ถัดไป '+d.next.slice(0,2).join(', ')+(d.left>2?` และอีก ${d.left-2} คน`:''):'';
+  const next=d.next.length?'ถัดไป '+d.next.slice(0,2).map(x=>x.n).join(', ')+(d.left>2?` และอีก ${d.left-2} คน`:''):'';
   if(!d.now&&!next){$('big').replaceChildren();return}
-  const c=el('div',{class:'ovc'},el('div',{class:'ovh'},d.now?'กำลังดูคิว '+d.now.no:'รอเรียกคิว'),d.now?el('div',{class:'ovb'},el('div',{class:'ovn'},d.now.name),d.now.q?el('div',{class:'ovq'},d.now.q):null):null,next?el('div',{class:'ovx'},next):null);
+  const c=el('div',{class:'ovc'},el('div',{class:'ovh'},d.now?'กำลังดูคิว '+d.now.no:'รอเรียกคิว'),d.now?el('div',{class:'ovb'},el('div',{class:'ovp'},face(d.now),el('div',{class:'ovn'},d.now.name)),d.now.gift?el('div',{class:'ovg'},'ของขวัญ '+d.now.gift):null,d.now.q?el('div',{class:'ovq'},d.now.q):null):null,next?el('div',{class:'ovx'},next):null);
   if(was&&(was.now&&was.now.no)===(d.now&&d.now.no))c.style.animation='none';
   $('big').replaceChildren(c);
 }
@@ -2705,9 +2714,9 @@ function viewer(id,ov){
   $('app').hidden=true;$('big').hidden=false;drawBig(null,'กำลังเชื่อมกับเครื่องแอดมิน');document.title='จอแฟน';wake();
   document.addEventListener('pointerdown',wake,{once:true});
   let last=null,p,t,near=false;if(bc){bc.onmessage=e=>{if(e.data&&e.data.next){near=true;last=e.data;drawBig(last)}};bc.postMessage('hi')}
-  const again=()=>{clearTimeout(t);if(near){t=setTimeout(go,30000);return}drawBig(last,'หลุดจากเครื่องแอดมิน กำลังต่อใหม่');t=setTimeout(go,4000)};
+  const again=()=>{clearTimeout(t);if(near){t=setTimeout(go,30000);return}drawBig(last,'หลุดจากเครื่องแอดมิน กำลังต่อใหม่');t=setTimeout(go,1500)};
   function go(){clearTimeout(t);p&&p.destroy();const me=p=new Peer(popt);const re=()=>{if(p===me)again()};
-    me.on('open',()=>{const c=me.connect(id,{reliable:true});c.on('data',d=>{clearTimeout(t);last=d;drawBig(d)});c.on('close',re);c.on('error',re);t=setTimeout(re,12000)});me.on('error',re)}
+    me.on('open',()=>{const c=me.connect(id,{reliable:true});c.on('data',d=>{clearTimeout(t);last=d;drawBig(d)});c.on('close',re);c.on('error',re);t=setTimeout(re,6000)});me.on('error',re)}
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){wake();go()}});go();
 }
 if(store.get('kmd.flip',0)&&!location.hash.startsWith('#overlay'))$('big').classList.add('flip');
