@@ -98,6 +98,7 @@ body.ov{background:transparent}html:has(body.ov){background:transparent}
 @media all{.q,.bq,.ovq{white-space:pre-line}#now .sub{color:#444}#big .bq.multi{font-size:clamp(20px,min(5.5vw,5.8vh),48px)}.svc{margin-top:6px}.svc b{display:inline-block;background:#fff;color:#000;border-radius:6px;padding:1px 9px;font-weight:700}#now .svc b{background:#000;color:#fff}
 #big .bp{flex-wrap:wrap}#big .bs{background:#fff;color:#000;border-radius:.25em;padding:.05em .4em;font-weight:700;font-size:.72em;line-height:1.35}
 .ovs{display:inline-block;background:#fff;color:#000;border-radius:1.2vw;padding:.3vw 2.4vw;font-weight:700;font-size:5.6vw;line-height:1.4;margin:1vw 0}}
+.ql{margin:5px 0 9px}.qr{display:flex;gap:10px;align-items:center;justify-content:space-between;margin:5px 0}.qr span{min-width:0}.qr button{flex:none;min-height:40px;font-size:14px}#now .qr{font-size:19px;font-weight:500;line-height:1.4}#now .more .qr{font-size:16px}.more{margin:4px 0 10px}.more summary{cursor:pointer;min-height:40px;display:flex;align-items:center;color:var(--dim);font-size:15px;text-decoration:underline}#now .more summary{color:#444}.led{border-left:2px solid var(--line);padding-left:10px;margin:8px 0}
 .mrow{border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px}.mrow label{margin:8px 0 3px;font-size:14px}.mrow label:first-child{margin-top:0}
 footer{color:var(--dim);font-size:14px;margin-top:18px;text-align:center}
 </style>
@@ -2503,13 +2504,31 @@ const nowEntry=()=>st.entries.find(e=>e.state==='now');
 function newEntry(u,kind,qs){const e={id:'e'+(++st.n),uid:u.uid,handle:u.handle,name:u.name,pic:u.pic,kind,qs:qs||[],pin:false,state:'wait',t:Date.now()};st.entries.push(e);return e}
 function setPin(e,v){e.pin=v;if(v)e.pinT=Date.now()}
 const no=e=>e.id.slice(1);
-function addQ(e,text){if(!text||e.qs.includes(text))return;e.qs.push(text);if(e.qs.length>Math.max(4,limit(e)))e.qs.shift()}
+function addQ(e,text){
+  if(!text||e.qs.includes(text))return true;
+  const last=e.qs.length-1,p=last>=(e.ans||0)&&slash(e.qs[last]);
+  if(p&&!p.q&&!slash(text)){e.qs[last]=p.who+'/'+text;return true}
+  if(e.qs.length>=(limit(e)||4+(e.ans||0))){keep(e,text);return false}
+  e.qs.push(text);if(e.more)e.more=e.more.filter(t=>t!==text);return true;
+}
+function keep(e,text){e.more=(e.more||[]).filter(t=>t!==text);e.more.push(text);if(e.more.length>12)e.more.shift()}
+function feed(e,text){isQ(text)||slash(text)?addQ(e,text):keep(e,text)}
+/* ดึงข้อความที่พิมพ์ก่อนส่งของขวัญ และยังไม่ได้ใช้ในคิวอื่น */
+function pull(e){
+  const room=limit(e)?left(e):(e.qs.length?0:2);if(!room)return;
+  const used=new Set(st.entries.filter(x=>x.uid===e.uid).flatMap(x=>[...x.qs,...(x.more||[])]));
+  const c=[...new Set(st.comments.filter(c=>c.uid===e.uid&&c.t>Date.now()-9e5).map(c=>c.text))].filter(t=>!used.has(t)&&isQ(t)).slice(-room);
+  for(const t of c)addQ(e,t);
+}
+function reopen(e){e.state='wait';delete e.end}
 function freeThisRound(uid){return st.entries.some(e=>e.uid===uid&&e.kind==='free'&&e.state==='done')}
 function onChat(c){
   if(!c.text||ids.has(c.id))return;ids.add(c.id);
   st.comments.push(c);if(st.comments.length>400)ids.delete(st.comments.shift().id);
   const a=activeOf(c.uid);
-  if(a){const l=limit(a);if(l?(a.qs.length<l&&!chatter(c.text)):(a.kind==='gift'||!a.qs.length))addQ(a,c.text)}
+  const back=a?null:st.entries.filter(e=>e.uid===c.uid&&!active(e)&&left(e)>0).sort((x,y)=>y.end-x.end)[0];
+  if(a){if(a.kind==='gift')feed(a,c.text);else if(!a.qs.length)addQ(a,c.text)}
+  else if(back){if(isQ(c.text)||slash(c.text)){addQ(back,c.text);reopen(back);toast(`${back.name} ถามเพิ่ม เอากลับเข้าคิวให้แล้ว`)}else keep(back,c.text)}
   else{const ws=cfg.word.split(',').map(s=>s.trim().toLowerCase()).filter(Boolean);
     if(ws.some(w=>c.text.toLowerCase().includes(w))&&!freeThisRound(c.uid))newEntry(c,'free',[c.text])}
   changed();
@@ -2529,14 +2548,15 @@ function onGift(g){
   changed();
 }
 function queueGifts(x,loose){
-  let e=activeOf(x.uid);
-  if(!e){const since=Date.now()-3e5;e=newEntry(x,'gift',[...new Set(st.comments.filter(c=>c.uid===x.uid&&c.t>since).slice(-2).map(c=>c.text))])}
-  e.kind='gift';for(const y of loose)y.entry=e.id;const l=limit(e);if(l)e.qs=e.qs.filter(q=>!chatter(q)).slice(-l);return e;
+  const e=activeOf(x.uid)||newEntry(x,'gift',[]);
+  e.kind='gift';for(const y of loose)y.entry=e.id;
+  const bad=open_(e).filter(t=>!isQ(t)&&!slash(t));if(bad.length){e.qs=e.qs.filter((t,i)=>i<(e.ans||0)||!bad.includes(t));bad.forEach(t=>keep(e,t))}
+  pull(e);return e;
 }
 function fromComment(id,pin){
   const c=st.comments.find(x=>x.id===id);if(!c)return;
   let e=activeOf(c.uid);const had=!!e,s=seen[c.uid];
-  if(e)addQ(e,c.text);else e=newEntry(c,'free',[c.text]);
+  if(e){if(!addQ(e,c.text)){toast(`${c.name} ถามครบแล้ว ถ้าจะใช้ข้อนี้ให้เอาข้ออื่นออกก่อน`);if(pin&&!e.pin)setPin(e,true);return}}else{const b=st.entries.filter(x=>x.uid===c.uid&&!active(x)&&left(x)>0).sort((x,y)=>y.end-x.end)[0];if(b){addQ(b,c.text);reopen(b);e=b}else e=newEntry(c,'free',[c.text])}
   if(pin&&!e.pin)setPin(e,true);
   toast(!had&&s&&s.free?`${c.name} เคยดูฟรีแล้ว ${s.free} ครั้ง ใส่คิวให้แล้ว ถ้าไม่ต้องการให้กดข้าม`:pin?`ปักหมุด ${c.name} ไว้แล้ว`:had?`${c.name} อยู่ในคิวแล้ว เพิ่มคำถามให้`:`${c.name} เข้าคิวฟรีแล้ว`);
 }
@@ -2552,28 +2572,35 @@ const level=e=>Math.max(0,...pkgs(e).map(x=>+x.lv||0));
 const lvTime=e=>{const l=level(e);return Math.min(...giftsOf(e).filter(g=>{const k=pkgOf(g.gift);return k&&+k.lv===l}).map(g=>g.t))};
 const limit=e=>{const k=pkgs(e);if(!k.length||!k[0].max)return 0;const n=giftsOf(e).filter(g=>pkgOf(g.gift)===k[0]).reduce((a,g)=>a+g.count,0);return k[0].max*Math.max(1,n)};
 const chatter=t=>!/[\p{L}]/u.test(t)||/^(ขอบคุณ|ขอบใจ|สวัสดี|หวัดดี|ดีค่ะ|ดีครับ|มาแล้ว|ส่งแล้ว|โอเค|รับทราบ|รอ|ค่ะ|คะ|ครับ|คับ|จ้า|จ้ะ|อิอิ|ฮ่า|ok|hi|hello|thanks?)+[\s]*(นะ|มาก|มากๆ|ๆ|เลย|แล้ว|อยู่|ค่ะ|คะ|ครับ|คับ|จ้า|จ้ะ|น้า|แม่หมอ|พี่หมอ|หมอ|ทุกคน)*[\s\p{P}\p{S}]*$/iu.test(t);
-const qLine=e=>limit(e)?e.qs.map((q,i)=>`${i+1}. ${q}`).join('\n'):e.qs.join(' / ');
-const qCount=e=>{const l=limit(e);return l?el('div',{class:'sub'},`คำถาม ${e.qs.length} จาก ${l} ข้อ${e.qs.length>=l?' ครบแล้ว':''}`):null};
+const slash=t=>{const m=/^\s*([^\/／|\\]{1,30}?)\s*[\/／|\\]\s*(.*)$/.exec(t);return m&&/\p{L}/u.test(m[1])&&!/\d\s*$/.test(m[1])?{who:m[1],q:m[2].trim()}:null};
+const showQ=t=>{const p=slash(t);return p&&p.q?`${p.who} : ${p.q}`:t};
+const open_=e=>e.qs.slice(e.ans||0);
+const left=e=>{const l=limit(e);return l?Math.max(0,l-e.qs.length):(e.kind==='gift'&&!e.qs.length?1:0)};
+const isQ=t=>{const p=slash(t);return !!(p&&p.q)||!chatter(t)};
+const qLine=e=>limit(e)>1?open_(e).map((q,i)=>`${(e.ans||0)+i+1}. ${showQ(q)}`).join('\n'):open_(e).map(showQ).join(' / ');
+const qAll=e=>e.qs.map(showQ).join(' / ');
+const qCount=e=>{const l=limit(e);if(!l)return null;return el('div',{class:'sub'},`คำถาม ${e.qs.length} จาก ${l} ข้อ${e.ans?` ตอบแล้ว ${e.ans}`:''}${e.qs.length>=l?' ครบแล้ว':` เหลืออีก ${l-e.qs.length}`}`)};
 const svc=e=>pkgs(e).map(x=>x.svc).join(' + ');
 const notYes=e=>{const k=pkgs(e);return k.length===1&&k[0].yn&&e.qs.length&&!/(ไหม|มั้ย|มั๊ย|ไม๊|หรือไม่|หรือเปล่า|รึเปล่า)\s*(คะ|ค่ะ|ครับ|คับ|ค้า|ค๊า|ฮะ|จ๊ะ|จ้ะ)?[\s?.!…~ๆ]*$/.test(e.qs[e.qs.length-1])};
 const line=()=>{const o=ordered();return[...o.pin,...o.skip,...o.all,...o.gift,...o.free]};
 function call(e){if(!e)return;const n=nowEntry();if(n&&n!==e)n.state='wait';e.state='now'}
-function advance(){if(!viewing&&!nowEntry()){const e=line()[0];if(e){call(e);changed()}}}
+function advance(){if(!viewing&&!passive&&!nowEntry()){const e=line()[0];if(e){call(e);changed()}}}
 function finish(e,state){
   e.state=state;e.pin=false;e.end=Date.now();
-  if(state==='done'){const s=seen[e.uid]||(seen[e.uid]={free:0,gift:0});s[e.kind]++;s.last=e.end;if(!demo)store.set(SEEN,seen)}
+  if(state==='done'){e.prev=e.ans||0;e.ans=e.qs.length;e.times=(e.times||0)+1;}
+  if(state==='done'&&e.times===1){const s=seen[e.uid]||(seen[e.uid]={free:0,gift:0});s[e.kind]++;s.last=e.end;if(!demo)store.set(SEEN,seen)}
 }
 function unfinish(e){
   if(activeOf(e.uid)){toast(`${e.name} มีคิวใหม่รออยู่แล้ว`);return}
-  if(e.state==='done'){const s=seen[e.uid];if(s){s[e.kind]=Math.max(0,s[e.kind]-1);if(!s.free&&!s.gift)delete seen[e.uid];if(!demo)store.set(SEEN,seen)}}
+  if(e.state==='done'){e.ans=e.prev||0;e.times=Math.max(0,(e.times||1)-1);const s=!e.times&&seen[e.uid];if(s){s[e.kind]=Math.max(0,s[e.kind]-1);if(!s.free&&!s.gift)delete seen[e.uid];if(!demo)store.set(SEEN,seen)}}
   e.state='wait';delete e.end;
 }
 
 /* ---------- วาดหน้าจอ ---------- */
 let dirty=true,hold=0,saveT=0;
 function changed(){dirty=true;clearTimeout(saveT);saveT=setTimeout(save,400)}
-let viewing=false;
-function save(){if(!demo&&!viewing&&!store.set(ST,st))toast('พื้นที่เก็บในเครื่องเต็ม คิวอาจหายถ้าปิดหน้านี้')}
+let viewing=false,passive=false;
+function save(){if(!demo&&!viewing&&!passive&&!store.set(ST,st))toast('พื้นที่เก็บในเครื่องเต็ม คิวอาจหายถ้าปิดหน้านี้')}
 addEventListener('pagehide',save);
 addEventListener('pointerdown',()=>{hold=Infinity},true);
 for(const t of['pointerup','pointercancel'])addEventListener(t,()=>{hold=Date.now()+250},true);
@@ -2586,17 +2613,25 @@ function repeat(uid){const s=seen[uid];return s&&s.free?el('span',{class:'warn'}
 function who(u,t,extra){return el('div',{class:'who'},face(u),el('div',{},el('div',{class:'name'},u.name),el('div',{class:'sub'},(u.handle?'@'+u.handle+' · ':'')+ago(t)),extra))}
 const svcLine=e=>{const t=svc(e);return t?el('div',{class:'svc'},el('b',{},t),notYes(e)?el('span',{class:'warn'},' คำถามไม่ได้ลงท้ายด้วย "ไหม"'):null):null};
 const giftText=gs=>{const m=new Map();for(const g of gs)m.set(g.gift,(m.get(g.gift)||0)+g.count);const c=coins(gs);return[...m].map(([n,k])=>`${n} ×${k}`).join(', ')+(c?` (${c.toLocaleString()} เหรียญ)`:'')};
+function qBox(e,cls){
+  const o=open_(e),b=e.ans||0,l=limit(e);
+  if(e.kind!=='gift'||(!l&&!(e.more||[]).length))return[qCount(e),el('div',{class:'q'+(o.length?'':' none')},o.length?qLine(e):'ยังไม่ได้พิมพ์คำถาม')];
+  return[qCount(e),o.length?el('div',{class:'ql'},...o.map((q,i)=>el('div',{class:'qr'},el('span',{},(l>1?`${b+i+1}. `:'')+showQ(q)),btn('ไม่นับ','uncount',e.id+':'+(b+i),'line')))):el('div',{class:'q none'},b?'รอคำถามข้อต่อไป':'ยังไม่ได้พิมพ์คำถาม'),
+    (e.more||[]).length?el('details',{class:'more','data-more':e.id,open:openMore.has(e.id)},el('summary',{},`ข้อความที่ไม่ได้นับ (${e.more.length})`),...e.more.map((q,i)=>el('div',{class:'qr'},el('span',{},q),btn('นับข้อนี้','count',e.id+':'+i,'line')))):null];
+}
+const openMore=new Set();
+document.addEventListener('toggle',ev=>{const k=ev.target.dataset&&ev.target.dataset.more;if(k)ev.target.open?openMore.add(k):openMore.delete(k)},true);
 function card(e){
   const gs=giftsOf(e);
   return el('article',{class:'item'+(e.pin?' pin':'')},who({...e,name:`${no(e)}. ${e.name}`},e.t,repeat(e.uid)),svcLine(e),gs.length?el('div',{class:'gift'},giftText(gs)):null,
-   qCount(e),el('div',{class:'q'+(e.qs.length?'':' none')},e.qs.length?qLine(e):'ยังไม่ได้พิมพ์คำถาม'),
+   ...qBox(e),
    el('div',{class:'row'},btn('ดูคนนี้ก่อน','call',e.id,'line grow'),pinBtn(e.pin,'pin',e.id),btn('แก้','edit',e.id,'line'),btn('ข้าม','skip',e.id,'line')));
 }
 function pinBtn(on,act,id){const b=btn('',act,id,on?'':'line');b.append(PIN(),on?' ถอนหมุด':' ปักหมุด');return b}
 function render(){
   const o=ordered(),n=nowEntry(),N=$('now'),q=line();
   N.className=n?'':'empty';
-  N.replaceChildren(...(n?[el('div',{class:'lab'},'กำลังดูคิว '+no(n)),el('div',{class:'who'},face(n),el('h2',{},n.name)),el('div',{class:'meta'},n.handle?'@'+n.handle:''),repeat(n.uid)||'',svcLine(n)||'',giftsOf(n).length?el('div',{class:'gift'},giftText(giftsOf(n))):'',qCount(n)||'',el('div',{class:'q'},qLine(n)||'ยังไม่ได้พิมพ์คำถาม'),
+  N.replaceChildren(...(n?[el('div',{class:'lab'},'กำลังดูคิว '+no(n)),el('div',{class:'who'},face(n),el('h2',{},n.name)),el('div',{class:'meta'},n.handle?'@'+n.handle:''),repeat(n.uid)||'',svcLine(n)||'',giftsOf(n).length?el('div',{class:'gift'},giftText(giftsOf(n))):'',...qBox(n).filter(Boolean),
     el('div',{class:'row'},btn('ดูแล้ว','done',n.id,'main grow'),btn('ข้าม','skip',n.id),btn('แก้','edit',n.id),n.handle?btn('คัดลอก @ชื่อ','copyname',n.id):null)]
    :[el('span',{},q.length?`รอ ${q.length} คน`:'ยังไม่มีใครในคิว'),q.length?btn('เรียกคิวถัดไป','next','','gold'):'']));
   const main=$('main'),top=main.scrollTop;
@@ -2618,11 +2653,17 @@ function render(){
     for(const c of l){const a=activeOf(c.uid);kids.push(el('div',{class:'c'},who(c,c.t,repeat(c.uid)),el('div',{class:'ct'},c.text),mine.get(c.uid)?el('div',{class:'gift'},giftText(mine.get(c.uid))+[...new Set(mine.get(c.uid).map(g=>(pkgOf(g.gift)||{}).svc).filter(Boolean))].map(t=>' · '+t).join('')):null,el('div',{class:'row'},a&&a.pin?null:pinBtn(false,'cpin',c.id),btn(a?'เพิ่มคำถามนี้':'เข้าคิวฟรี','cqueue',c.id,'line'),a?el('span',{class:'sub',style:'align-self:center'},'อยู่ในคิวแล้ว'):null)))}
     if(!l.length)kids.push(el('p',{class:'note'},s?'ไม่พบข้อความที่ค้นหา':'คอมเมนต์จะขึ้นที่นี่เมื่อเชื่อมต่อไลฟ์'));
   }else if(tab==='gift'){
-    for(const g of st.gifts.slice(-150).reverse()){const e=g.entry&&entry(g.entry),w=e&&e.state==='wait';
-      kids.push(el('div',{class:'c'},who(g,g.t),el('div',{class:'gift'},giftText([g])),pkgOf(g.gift)?el('div',{class:'svc'},el('b',{},pkgOf(g.gift).svc)):null,el('div',{class:'row'},pkgOf(g.gift)?null:btn('เลือกแพ็กเกจ','pick',g.gift,'line'),!e||w?pinBtn(!!(e&&e.pin),'gpin',g.key):null,el('span',{class:'sub',style:'align-self:center'},!e?'ยังไม่ถึงขั้นต่ำเข้าคิว':{wait:'อยู่ในคิว',now:'กำลังดู',done:'ดูแล้ว',skip:'ข้ามไป'}[e.state]))))}
+    const by=new Map();for(const g of st.gifts){if(!by.has(g.uid))by.set(g.uid,[]);by.get(g.uid).push(g)}
+    for(const gs of [...by.values()].sort((a,b)=>b[b.length-1].t-a[a.length-1].t).slice(0,120)){
+      const g=gs[gs.length-1],es=[...new Set(gs.map(x=>x.entry).filter(Boolean))].map(entry).filter(Boolean),loose=gs.filter(x=>!x.entry),un=[...new Set(gs.filter(x=>!pkgOf(x.gift)).map(x=>x.gift))];
+      kids.push(el('div',{class:'c'},who(g,g.t),el('div',{class:'gift'},giftText(gs)),
+       ...es.map(e=>el('div',{class:'led'},svcLine(e),el('div',{class:'sub'},`คิว ${no(e)} `+{wait:'รออยู่',now:'กำลังดู',done:'ดูแล้ว',skip:'ข้ามไป'}[e.state]+(limit(e)?` · ถามแล้ว ${e.qs.length} จาก ${limit(e)} ข้อ`:'')),e.qs.length?el('div',{class:'ct'},qAll(e)):null,
+         el('div',{class:'row'},e.state==='wait'?pinBtn(e.pin,'pin',e.id):null,active(e)?null:btn('เอากลับเข้าคิว','back',e.id,'line')))),
+       loose.length?el('div',{class:'row'},pinBtn(false,'gpin',loose[0].key),el('span',{class:'sub',style:'align-self:center'},'ยังไม่ถึงขั้นต่ำเข้าคิว')):null,
+       un.length?el('div',{class:'row'},...un.map(n=>btn('เลือกแพ็กเกจให้ '+n,'pick',n,'line'))):null))}
     if(!kids.length)kids.push(el('p',{class:'note'},'ของขวัญจะขึ้นที่นี่เมื่อเชื่อมต่อไลฟ์'));
   }else{
-    for(const e of st.entries.filter(e=>!active(e)).sort((a,b)=>b.end-a.end).slice(0,150))kids.push(el('div',{class:'c'},who(e,e.end),giftsOf(e).length?el('div',{class:'gift'},giftText(giftsOf(e))):null,el('div',{class:'q'},qLine(e)),el('div',{class:'row'},el('span',{class:'sub',style:'align-self:center'},e.state==='done'?'ดูแล้ว':'ข้ามไป'),btn('เอากลับเข้าคิว','back',e.id,'line'))));
+    for(const e of st.entries.filter(e=>!active(e)).sort((a,b)=>b.end-a.end).slice(0,150))kids.push(el('div',{class:'c'},who(e,e.end),giftsOf(e).length?el('div',{class:'gift'},giftText(giftsOf(e))):null,el('div',{class:'q'},qAll(e)),left(e)?el('div',{class:'sub'},limit(e)?`ยังถามได้อีก ${left(e)} ข้อ พิมพ์มาแล้วจะกลับเข้าคิวเอง`:'ยังไม่ได้ถาม พิมพ์มาแล้วจะกลับเข้าคิวเอง'):null,el('div',{class:'row'},el('span',{class:'sub',style:'align-self:center'},e.state==='done'?'ดูแล้ว':'ข้ามไป'),btn('เอากลับเข้าคิว','back',e.id,'line'))));
     if(!kids.length)kids.push(el('p',{class:'note'},'คนที่ดูแล้วหรือข้ามไปจะอยู่ที่นี่'));
   }
   box.replaceChildren(...kids);
@@ -2645,10 +2686,10 @@ const act={
   pin(id){const e=entry(id);setPin(e,!e.pin)},cpin(id){fromComment(id,true)},cqueue(id){fromComment(id,false)},
   gpin(k){const g=st.gifts.find(x=>x.key===k);let e=g.entry&&entry(g.entry);if(!e)e=queueGifts(g,st.gifts.filter(y=>y.uid===g.uid&&!y.entry));setPin(e,!e.pin)},
   copyname(id){const e=entry(id);copy('@'+e.handle,'คัดลอกแล้ว วางในแชตไลฟ์เพื่อเรียกคนนี้ได้เลย')},
-  edit(id){editing=id;const e=entry(id);$('etitle').textContent='คำถามของ '+e.name;$('enamew').hidden=true;$('etext').value=e.qs.join('\n');$('dedit').showModal()},
+  edit(id){editing=id;const e=entry(id);$('etitle').textContent='คำถามของ '+e.name;$('enamew').hidden=true;$('etext').value=open_(e).join('\n');$('dedit').showModal()},
   add(){editing=null;$('etitle').textContent='เพิ่มคิวเอง';$('enamew').hidden=false;$('ename').value=$('etext').value='';$('dedit').showModal()},
   saveedit(){const qs=$('etext').value.split('\n').map(s=>s.trim()).filter(Boolean);
-    if(editing){const e=entry(editing);if(e)e.qs=qs}
+    if(editing){const e=entry(editing);if(e)e.qs=[...e.qs.slice(0,e.ans||0),...qs]}
     else{const name=$('ename').value.trim();if(!name){toast('ใส่ชื่อก่อน');$('ename').focus();return}
       const h=name.replace(/^@/,'').toLowerCase(),k=st.comments.findLast?.(c=>c.handle.toLowerCase()===h||c.name===name);
       const u=k||{uid:'x:'+h,handle:'',name,pic:''},a=activeOf(u.uid);if(a){qs.forEach(q=>addQ(a,q));toast(name+' อยู่ในคิวแล้ว เพิ่มคำถามให้')}else newEntry(u,'free',qs);tab='queue'}
@@ -2658,15 +2699,17 @@ const act={
   menusave(){cfg.menu=readMenu().filter(x=>x.svc&&x.names);store.set(CFG,cfg);$('dmenu').close();toast('บันทึกเมนูแล้ว')},
   menudel(i){const m=readMenu();m.splice(+i,1);drawMenu(m)},
   pick(name){picking=name;$('ptitle').textContent='แพ็กเกจของ '+name;$('plist').replaceChildren(...cfg.menu.map((x,i)=>el('div',{class:'row',style:'margin-top:8px'},btn(`${x.label||x.names.split(',')[0]} : ${x.svc}`,'picked',i,'grow'))));$('dpick').showModal()},
-  picked(i){const x=cfg.menu[+i];x.names+=', '+picking.replace(/,/g,' ');store.set(CFG,cfg);$('dpick').close();toast(picking+' เข้าแพ็กเกจ '+x.svc+' แล้ว')},pickclose(){$('dpick').close()},
+  picked(i){const x=cfg.menu[+i];x.names+=', '+picking.replace(/,/g,' ');store.set(CFG,cfg);$('dpick').close();st.entries.filter(active).forEach(e=>limit(e)&&pull(e));toast(picking+' เข้าแพ็กเกจ '+x.svc+' แล้ว')},pickclose(){$('dpick').close()},
+  uncount(k){const[id,i]=k.split(':'),e=entry(id);if(!e)return;const[t]=e.qs.splice(+i,1);keep(e,t)},
+  count(k){const[id,i]=k.split(':'),e=entry(id);if(!e)return;const t=e.more[+i];if(!addQ(e,t))toast('ครบจำนวนแล้ว กด ไม่นับ ที่ข้ออื่นก่อน')},
   closeedit(){$('dedit').close()},
   settings(){$('iuser').value=cfg.user;$('ikey').value=cfg.key;$('isort').value=cfg.sort;$('imin').value=cfg.min;$('iword').value=cfg.word;$('bdis').hidden=!want;$('bdemo').textContent=demo?'ออกจากข้อมูลจำลอง':'ลองด้วยข้อมูลจำลอง';$('breset').textContent='เริ่มรอบไลฟ์ใหม่';resetArm=0;$('dset').showModal()},
   closeset(){$('dset').close()},
   savecfg(){readCfg();$('dset').close();toast('บันทึกแล้ว')},
   connect(){readCfg();if(!cfg.user||!cfg.key){toast('ใส่ชื่อช่องและคีย์ให้ครบก่อน');return}$('dset').close();if(demo)stopDemo();retry=0;connect()},
-  disconnect(){want=false;clearTimeout(reT);ws&&ws.close(1000);ws=null;status('','หยุดเชื่อมต่อแล้ว');unwake();$('dset').close()},
+  disconnect(){want=false;if(!demo)store.set('kmd.want',0);clearTimeout(reT);ws&&ws.close(1000);ws=null;status('','หยุดเชื่อมต่อแล้ว');unwake();$('dset').close()},
   demo(){$('dset').close();demo?stopDemo():startDemo()},
-  reset(){if(!resetArm){resetArm=1;$('breset').textContent='กดอีกครั้งเพื่อล้างคิว';return}st=fresh();ids.clear();$('dset').close();toast('เริ่มรอบใหม่แล้ว')},
+  reset(){if(!resetArm){resetArm=1;$('breset').textContent='กดอีกครั้งเพื่อล้างคิว';return}st=fresh();ids.clear();byHandle.clear();$('dset').close();toast('เริ่มรอบใหม่แล้ว')},
   screen(){openScreen()},closescr(){$('dscr').close()},openshow(){if(location.protocol.startsWith('http')){$('dscr').close();open(screenLink(),'_blank')}else act.bighere()},copyov(){copy(screenLink().replace('#show=','#overlay='),'คัดลอกลิงก์แถบคิวแล้ว')},copylink(){copy(screenLink(),'คัดลอกลิงก์จอแฟนแล้ว')},
   bighere(){$('dscr').close();bigLocal=true;$('big').hidden=false;drawBig(screenData())},flip(){store.set('kmd.flip',$('big').classList.toggle('flip')?1:0)},closebig(){bigLocal=false;$('big').hidden=true}
 };
@@ -2682,7 +2725,8 @@ const STOP={4005:'ไลฟ์จบแล้ว',4400:'ชื่อช่อง
 async function wake(){try{lock=await navigator.wakeLock.request('screen')}catch{}}
 function unwake(){try{lock&&lock.release()}catch{}lock=null}
 function connect(){
-  clearTimeout(reT);want=true;if(ws){ws.onclose=ws.onmessage=ws.onerror=null;ws.close()}
+  if(passive){status('err','เปิดหน้าแอดมินซ้ำ ใช้แท็บเดิม แล้วปิดแท็บนี้');return}
+  clearTimeout(reT);want=true;store.set('kmd.want',1);if(ws){ws.onclose=ws.onmessage=ws.onerror=null;ws.close()}
   status('wait','กำลังเชื่อมต่อ @'+cfg.user);wake();
   const s=ws=new WebSocket(WSURL+'?'+new URLSearchParams({uniqueId:cfg.user,apiKey:cfg.key,'features.schemaVersion':'v2','features.syntheticPresence':'false'}));
   s.onmessage=m=>{if(typeof m.data!=='string')return;let d;try{d=JSON.parse(m.data)}catch{return}
@@ -2690,12 +2734,14 @@ function connect(){
       if(x.type==='roomInfo'||x.type.startsWith('Webcast')){retry=0;if($('dot').className!=='on')status('on','ต่ออยู่กับ @'+cfg.user)}
       try{take(x)}catch(e){console.warn('skip event',x.type,e)}}};
   s.onclose=e=>{if(s!==ws)return;ws=null;if(!want)return;
-    if(STOP[e.code]){want=false;unwake();status('err',STOP[e.code]);return}
+    if(STOP[e.code]){want=false;store.set('kmd.want',0);unwake();status('err',STOP[e.code]);return}
     const w=Math.min(60,3*2**retry++);status('wait',`หลุดการเชื่อมต่อ จะต่อใหม่ใน ${w} วินาที`);reT=setTimeout(connect,w*1000)};
 }
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible'){save();return}if(want){wake();if(!ws){retry=0;connect()}}});
 const img=p=>{const l=p&&(p.url||p.urls||p.urlList||p.mUrls);return Array.isArray(l)?l.find(u=>/^https:/.test(u))||'':''};
-function person(u){if(!u)return null;const uid=String(u.userId&&u.userId!=='0'?u.userId:u.uniqueId||'');return uid?{uid,handle:String(u.uniqueId||''),name:String(u.nickname||u.uniqueId||'ไม่ทราบชื่อ'),pic:img(u.profilePicture)||img(u.profilePictureMedium)}:null}
+const byHandle=new Map();
+function sameId(uid,handle){const h=handle.toLowerCase();if(!h)return uid;if(!byHandle.size)for(const x of [...st.comments,...st.gifts,...st.entries])if(x.handle&&!byHandle.has(x.handle.toLowerCase()))byHandle.set(x.handle.toLowerCase(),x.uid);if(!byHandle.has(h))byHandle.set(h,uid);return byHandle.get(h)}
+function person(u){if(!u)return null;const uid=String(u.userId&&u.userId!=='0'?u.userId:u.uniqueId||'');return uid?{uid:sameId(uid,String(u.uniqueId||'')),handle:String(u.uniqueId||''),name:String(u.nickname||u.uniqueId||'ไม่ทราบชื่อ'),pic:img(u.profilePicture)||img(u.profilePictureMedium)}:null}
 let auto=0;
 function take({type,data:d}){
   if(!d)return;const u=person(d.user);if(!u)return;
@@ -2706,14 +2752,14 @@ function take({type,data:d}){
 
 /* ---------- ข้อมูลจำลอง ---------- */
 function startDemo(){
-  save();if(want)act.disconnect();demo=true;st=fresh();ids.clear();seen={};status('wait','โหมดจำลอง ข้อมูลไม่ใช่ของจริง');tab='queue';
+  save();if(want)act.disconnect();demo=true;st=fresh();ids.clear();byHandle.clear();seen={};status('wait','โหมดจำลอง ข้อมูลไม่ใช่ของจริง');tab='queue';
   const P=[['นุ่น ปากน้ำ','noon.pn'],['พี่เอก','ake_77'],['มายด์','mindmy'],['ป้าสมศรี','somsri.k'],['เจเจ','jj.real'],['แพรวา','praew_wa'],['ต้นกล้า','tonkla9']],Q=['ขอดูเรื่องงานค่ะ เกิดวันพุธ','ปีนี้จะได้ย้ายที่ทำงานไหมครับ','ความรักเป็นยังไงบ้างคะ','สวัสดีค่ะ','เขายังคิดถึงเราอยู่ไหม','ดูเรื่องเงินให้หน่อยค่ะ','เกิด 12 มีนา ขอดูเรื่องเรียนค่ะ'],G=[['Heart Me',1,1],['Finger Heart',5,1],['Doughnut',30,1],['Flower Garland',15,1],['Hand Heart',100,1],['Corgi',299,0]];
   const pu=i=>({userId:'d'+i,nickname:P[i][0],uniqueId:P[i][1]}),r=n=>Math.floor(Math.random()*n);let k=0;
   const c=(i,t)=>take({type:'WebcastChatMessage',data:{common:{msgId:'dc'+(++k)},user:pu(i),comment:t}}),g=(i,j,n)=>take({type:'WebcastGiftMessage',data:{common:{msgId:'dg'+(++k)},user:pu(i),giftId:j+1,groupId:'g'+k,repeatCount:n,repeatEnd:1,giftDetails:{giftName:G[j][0],diamondCount:G[j][1],giftType:G[j][2]}}});
   c(0,Q[0]);g(0,0,1);c(1,Q[1]);c(2,Q[2]);g(3,2,1);c(3,Q[5]);c(4,Q[3]);
   demoT=setInterval(()=>Math.random()<.75?c(r(7),Q[r(7)]):g(r(7),r(6),1),2600);changed();
 }
-function stopDemo(){clearInterval(demoT);demo=false;st=Object.assign(fresh(),store.get(ST,{}));seen=store.get(SEEN,{});ids.clear();st.comments.forEach(c=>ids.add(c.id));status('','ยังไม่ได้เชื่อมต่อ');changed()}
+function stopDemo(){byHandle.clear();clearInterval(demoT);demo=false;st=Object.assign(fresh(),store.get(ST,{}));seen=store.get(SEEN,{});ids.clear();st.comments.forEach(c=>ids.add(c.id));status('','ยังไม่ได้เชื่อมต่อ');changed()}
 
 /* ---------- จอแฟน ---------- */
 let peer=null,conns=[],bigLocal=false;
@@ -2722,8 +2768,8 @@ function roomId(){let r=store.get('kmd.room','');if(!r){r='kmd-'+[...crypto.getR
 const screenLink=()=>location.href.split('#')[0]+'#show='+roomId();
 function screenData(){const n=nowEntry();return{now:n?{no:no(n),name:n.name,pic:n.pic,q:qLine(n),svc:svc(n),gift:giftsOf(n).length?giftText(giftsOf(n)):''}:null,next:line().slice(0,3).map(e=>({n:no(e)+'. '+e.name,name:e.name,pic:e.pic})),left:line().length}}
 const bc='BroadcastChannel'in window?new BroadcastChannel('kmd'):null;
-if(bc)bc.onmessage=e=>{if(e.data==='hi'&&!viewing)bc.postMessage(screenData())};
-function sendScreen(){if(viewing)return;const d=screenData();bc&&bc.postMessage(d);if(bigLocal)drawBig(d);for(const c of conns)if(c.open)c.send(d)}
+if(bc)bc.onmessage=e=>{if(e.data==='hi'&&!viewing&&!passive)bc.postMessage(screenData())};
+function sendScreen(){if(viewing||passive)return;const d=screenData();bc&&bc.postMessage(d);if(bigLocal)drawBig(d);for(const c of conns)if(c.open)c.send(d)}
 function scr(){const n=conns.filter(c=>c.open).length;$('scrst').textContent=n?`มีจอเชื่อมอยู่ ${n} จอ`:'ยังไม่มีจอเชื่อมเข้ามา'}
 function host(){
   if(peer&&!peer.destroyed)return;store.set('kmd.host',1);peer=new Peer(roomId(),popt);$('scrst').textContent='กำลังเปิดช่องเชื่อมจอ';
@@ -2769,6 +2815,9 @@ function viewer(id,ov){
 if(store.get('kmd.flip',0)&&!location.hash.startsWith('#overlay'))$('big').classList.add('flip');
 const m=location.hash.match(/^#(show|overlay)=([\w-]+)$/);
 addEventListener('hashchange',()=>location.reload());
-if(m)viewer(m[2],m[1]==='overlay');else{render();if(store.get('kmd.host',0)&&location.protocol.startsWith('http'))host();if(cfg.user&&cfg.key)status('','แตะเพื่อเชื่อมต่อ @'+cfg.user);else act.settings()}
+if(m)viewer(m[2],m[1]==='overlay');else{render();if(cfg.user&&cfg.key)status('','แตะเพื่อเชื่อมต่อ @'+cfg.user);else act.settings();
+  const start=()=>{if(store.get('kmd.host',0)&&location.protocol.startsWith('http'))host();if(store.get('kmd.want',0)&&cfg.user&&cfg.key)connect()};
+  const claim=n=>navigator.locks.request('kmd-admin',{ifAvailable:true},l=>{if(l){start();return new Promise(()=>{})}if(n)setTimeout(()=>claim(n-1),500);else{passive=true;status('err','เปิดหน้าแอดมินซ้ำ ใช้แท็บเดิม แล้วปิดแท็บนี้')}});
+  if(navigator.locks)claim(3);else start()}
 </script>
 </body></html>
